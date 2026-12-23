@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tabelltipset 2027</title>
+<meta name="description" content="Vi tippar Allsvenskans sluttabell">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tabelltipset">
+<meta name="theme-color" content="#0f55b3">
+<link rel="apple-touch-icon" href="ikon.png">
+<link rel="icon" href="ikon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#081a38);--ink:light-dark(#0b1f42,#eef4ff);--soft:light-dark(#4d6186,#a6bbdf);--club:light-dark(#0f55b3,#0d489b);--mark:light-dark(#0f55b3,#86b6ff);--tint:light-dark(#e1edfc,#17386d);--line:light-dark(#c6d8f0,#25467a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Barlow Semi Condensed",Arial,sans-serif;overflow-x:clip}
+.in{max-width:680px;margin:auto;padding-inline:16px}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:30px}p{margin:8px 0;max-width:60ch}
+button,input{font:inherit;font-size:17px}
+button{cursor:pointer;min-height:44px;border-radius:6px;border:0;padding:8px 18px;font-weight:600}
+.go{background:var(--club);color:#fff}.alt{background:none;color:var(--ink);border:1.5px solid var(--line)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.soft{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--club);color:#fff}
+header::before{content:"";display:block;height:44px;margin-bottom:20px;background:repeating-linear-gradient(90deg,#fff 0 22px,var(--club) 22px 44px)}
+h1{font-size:clamp(38px,10vw,52px)}
+header p{margin:4px 0 0}
+#board{display:flex;gap:12px;margin-top:18px}
+#board div{flex:1;border-top:2px solid #fff;padding:8px 0 14px}
+#board b{display:block;font:700 72px/.95 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
+#board b.w{font-size:30px;line-height:1.1;padding:4px 0}
+#board span{display:block;overflow-wrap:anywhere;font-weight:600}
+#board small{font-size:15px}
+nav{display:flex;gap:4px}
+nav button{flex:1;background:none;color:#fff;border-radius:8px 8px 0 0;padding:8px 4px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+nav :focus-visible{outline-color:#fff;outline-offset:-4px}
+main{padding-block:24px 64px}
+</style>
+<header><div class="in">
+<h1>Tabelltipset 2027</h1>
+<p id="when"></p>
+<div id="board" aria-live="polite"></div>
+<nav role="tablist" id="tabs" hidden>
+<button role="tab" id="t-stall" data-t="stall">Ställning</button>
+<button role="tab" id="t-tips" data-t="tips">Mitt tips</button>
+<button role="tab" id="t-tab" data-t="tab">Tabellen</button>
+</nav>
+</div></header>
+<main class="in">
+<p id="msg" role="status">Hämtar tipsen…</p>
+
+<section id="join" hidden>
+<style>
+#who{display:grid;gap:12px;margin:18px 0}
+#who button{background:var(--club);color:#fff;text-align:left;padding:16px 20px;border-radius:8px}
+#who b{display:block;font:700 40px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+#who span{font-weight:500}
+</style>
+<h2>Vem är du?</h2>
+<p>Välj en gång, så kommer telefonen ihåg det.</p>
+<div id="who"><button data-p="oscar"><b>Oscar</b><span>Regerande mästare, 10 vunna år</span></button><button data-p="rickard"><b>Rickard</b><span>8 vunna år</span></button></div>
+<figure><img src="pokal-gras.jpg" width="1200" height="983" alt="Pokalen i tre delar i gräset"><figcaption>Det här tävlar vi om.</figcaption></figure>
+</section>
+<style>
+input:not([type=checkbox]){min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);flex:1 1 180px;max-width:320px}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--club)}
+label{display:flex;gap:10px;align-items:center;min-height:44px}
+</style>
+
+<section id="stall" hidden>
+<style>
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px;margin-top:16px}
+th{text-align:left;border-bottom:2px solid var(--mark);padding:6px 6px;vertical-align:bottom;overflow-wrap:anywhere}
+td{border-bottom:1px solid var(--line);padding:8px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+th:first-child,td:first-child{width:30px;padding-inline:0;font-weight:700;font-variant-numeric:tabular-nums}
+td.hit{background:var(--club);color:#fff;font-weight:700}td.near{background:var(--tint);font-weight:600}
+td.hit,td.near{position:relative;padding-right:22px}td i{position:absolute;right:7px;font-style:normal;font-weight:700}
+.pts th:first-child,.pts td:first-child{width:46%;white-space:normal;font-weight:400}.pts td{white-space:normal;overflow-wrap:anywhere}.pts .sum td{font-weight:700;font-size:18px;border-bottom:0}
+#hist{background:var(--tint);border-radius:8px;padding:16px;margin:18px 0}#hist h3{margin:0}
+.duel{display:flex;gap:12px;margin-top:10px}.duel div{flex:1}.duel b{display:block;font:700 56px/.95 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--mark)}.duel span{display:block;font-weight:600}.duel small{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:4px;background:var(--club);color:#fff;font-size:15px;font-weight:600}
+figure{margin:18px 0 28px}figure img{display:block;width:100%;height:auto;border-radius:8px}figcaption{margin-top:8px;color:var(--soft)}
+h3{font:700 24px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:32px 0 0}
+tr.cut td{border-top:2px solid var(--mark)}
+</style>
+<h2 id="sh"></h2><p id="sp"></p>
+<div id="hist"><h3>Vunna år</h3>
+<div class="duel"><div><b>10</b><span>Oscar</span><small>Regerande mästare</small></div><div><b>8</b><span>Rickard</span></div></div></div>
+<figure><img src="pokal-gras.jpg" width="1200" height="983" alt="Pokalen i tre delar i gräset: en silverfärgad och blå fotbollspokal, en konformad fot och en sockel av marmor"><figcaption>Det här tävlar vi om. Pokalen råkade ut för ett litet missöde.</figcaption></figure>
+<div id="cmp"></div>
+<h3>Poängen</h3><div id="pts"></div><p id="sn" class="soft">Vid lika poäng vinner den som gissat närmast skyttekungens antal mål.</p>
+</section>
+
+<section id="tips" hidden>
+<style>
+ol{list-style:none;margin:16px 0;padding:0;user-select:none;-webkit-user-select:none}
+li{display:flex;align-items:center;gap:10px;height:50px;border-bottom:1px solid var(--line);background:var(--bg);position:relative}
+li.cut{border-top:2px solid var(--mark)}
+li .n{width:26px;font:700 24px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--mark);text-align:right;font-variant-numeric:tabular-nums}
+li .t{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kit{flex:none;width:28px;height:26px;clip-path:polygon(28% 0,40% 9%,60% 9%,72% 0,100% 20%,88% 44%,77% 36%,77% 100%,23% 100%,23% 36%,12% 44%,0 20%)}
+.kitw{flex:none;filter:drop-shadow(0 0 .7px var(--ink)) drop-shadow(0 0 .7px var(--ink));display:flex}
+li button{width:44px;padding:0;background:none;color:var(--ink);display:grid;place-items:center;flex:none}
+li .grip{touch-action:none;cursor:grab;color:var(--soft)}
+li svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+li.drag{z-index:2;background:var(--tint);box-shadow:0 4px 14px #0004}
+ol.moving li:not(.drag){transition:transform .15s}
+</style>
+<h2 id="th"></h2><p id="tp"></p>
+<ol id="mine"></ol>
+<p class="soft">Plats 14 spelar kval, plats 15 och 16 åker ut.</p>
+<h3>Skyttekung</h3>
+<div class="row"><input id="scorer" maxlength="40" autocomplete="off" aria-label="Skyttekung" placeholder="För- och efternamn"><label for="goals">Antal mål</label><input id="goals" type="number" inputmode="numeric" min="1" max="60" style="flex:0 1 90px"></div>
+<div class="row" id="tact"><button class="go" id="send">Lämna in mitt tips</button><span id="saved" class="soft" role="status"></span></div>
+<div class="row" id="sure" hidden><span>När ni båda har lämnat in låses tipsen.</span><button class="go" id="yes">Ja, lämna in</button><button class="alt" id="no">Avbryt</button></div>
+<button class="alt" id="back" hidden>Ta tillbaka och ändra</button>
+</section>
+
+<section id="tab" hidden>
+<h2>Så ser tabellen ut</h2>
+<p id="ri"></p>
+<ol id="real"></ol>
+<div class="row"><label for="round">Efter omgång</label><input id="round" type="number" inputmode="numeric" min="1" max="30" style="flex:0 1 90px"></div>
+<h3>Skytteligan</h3>
+<div class="row"><input id="top" maxlength="80" autocomplete="off" aria-label="Skytteligaledare" placeholder="Vem leder skytteligan?"><label for="tg">Mål</label><input id="tg" type="number" inputmode="numeric" min="1" max="60" style="flex:0 1 90px"></div>
+<div id="picks"></div>
+<label><input id="final" type="checkbox">Säsongen är slut, det här är sluttabellen</label>
+<div class="row"><button class="go" id="store">Spara tabellen</button><button class="alt" id="undo" hidden>Ångra ändringar</button><span id="rs" class="soft" role="status"></span></div>
+</section>
+<p id="swap" class="soft" hidden style="margin-top:48px">Du är <b id="iam"></b> på den här telefonen. <button class="alt" id="change">Byt</button></p>
+</main>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import {getFirestore,doc,onSnapshot,setDoc,writeBatch} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+const PROJECT='';// Firebase projekt-ID
+const YEAR=2027;
+// Lag i ordning efter placering 2026: id, namn, tröjfärger
+const TEAMS=[['sirius','Sirius','#1b4fa8','#111'],['hammarby','Hammarby','#0f8a45','#fff'],['djurgarden','Djurgården','#7cc0ee','#12306b'],['hacken','Häcken','#ffd91a','#111'],['vsk','Västerås SK','#fff','#0a7a3c'],['elfsborg','Elfsborg','#ffd91a','#ffd91a'],['gais','GAIS','#0b7a43','#111'],['malmo','Malmö FF','#8ccbee','#8ccbee'],['aik','AIK','#111','#111'],['goteborg','IFK Göteborg','#1c57b5','#fff'],['bp','BP','#c9182b','#111'],['mjallby','Mjällby','#ffe11a','#ffe11a'],['kalmar','Kalmar FF','#d3122a','#d3122a'],['orgryte','Örgryte','#d3122a','#d3122a'],['norrkoping','Norrköping','#fff','#1c57b5'],['falkenberg','Falkenberg','#ffe11a','#fff']];
+const T=Object.fromEntries(TEAMS.map(t=>[t[0],t])),BASE=TEAMS.map(t=>t[0]),KICK=new Date(2027,3,3);
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const ok=o=>Array.isArray(o)&&o.length===16&&new Set(o).size===16&&o.every(x=>T[x]);
+const day=ms=>new Date(ms).toLocaleDateString('sv-SE',{day:'numeric',month:'long'});
+const P=[{id:'oscar',name:'Oscar'},{id:'rickard',name:'Rickard'}];
+const store={get(k){try{return JSON.parse(localStorage.getItem('tt-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('tt-'+k,JSON.stringify(v))}catch{}}};
+// Länken innehåller en hemlig nyckel efter #. Utan den går det inte att läsa eller skriva något.
+const KEY=/^[a-z0-9]{20,40}$/.test(location.hash.slice(1))?location.hash.slice(1):store.get('key');
+if(KEY){store.set('key',KEY);if(!location.hash)history.replaceState(null,'','#'+KEY)}
+const linked=!!KEY&&!!PROJECT;
+let me=store.get('who'),inn={},tips={},file=null,manual=null,real=null,draft=null,td=null,tab='stall',ready=false,drag=null,busy=false;
+if(!P.some(p=>p.id===me))me=null;
+const other=()=>P.find(p=>p.id!==me).name,both=()=>P.every(p=>inn[p.id]);
+const whole=p=>!!p&&ok(p.order)&&!!p.scorer&&p.goals>0;
+const done=()=>both()&&P.every(p=>whole(tips[p.id]))?[...P].sort((a,b)=>(b.id===me)-(a.id===me)).map(p=>({...p,...tips[p.id]})):[];
+const sentCopy=()=>{const c=store.get('sent-'+me+YEAR);return whole(c)&&c.at===inn[me]?.at?c:null};
+// Poäng för ett lag på plats i: 5 för rätt vinnare, 3 för rätt plats, 1 för en plats fel
+const cell=(o,i)=>{const d=Math.abs(i-real.order.indexOf(o[i]));return d===0?(i===0?5:3):d===1?1:0};
+const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]+/g,' ').trim();
+// Hittar den tippade spelaren i skytteligan, även om bara efternamnet är skrivet
+const found=p=>{const L=real?.scorers||[],g=norm(p.scorer),hit=L.filter(x=>norm(x.name)===g);if(hit.length)return hit[0];
+  const w=g.split(' '),l=L.filter(x=>{const n=norm(x.name).split(' ');return w.every(y=>n.includes(y))});return l.length===1?l[0]:null};
+const made=p=>{const v=real?.picks?.[p.id];return Number.isFinite(v)?v:real?.scorers?.length?found(p)?.goals??0:null};
+const inList=p=>Number.isFinite(real?.picks?.[p.id])||!real?.scorers?.length||!!found(p);
+const isTop=p=>real?.tg>0&&made(p)===real.tg;
+function score(p,D){
+  const c=p.order.map((_,i)=>cell(p.order,i)),best=Math.max(0,...D.map(q=>made(q)??0));
+  const s={p,win:c[0]===5?5:0,spot:c.slice(1).filter(x=>x===3).length*3,near:c.filter(x=>x===1).length,
+    down:p.order.slice(14).filter(x=>real.order.indexOf(x)>13).length,king:isTop(p)?3:real.tg>0&&best>0&&!D.some(isTop)&&made(p)===best?1:0,
+    off:real.tg>0?Math.abs(p.goals-real.tg):null};
+  s.sum=s.win+s.spot+s.near+s.down+s.king;return s}
+const pl=(n,a,b)=>n+' '+(n===1?a:b);
+
+function list(ol,order,edit){
+  ol.innerHTML=order.map((id,i)=>{const t=T[id];return `<li data-i="${i}" class="${i===13?'cut':''}"><span class="n">${i+1}</span><span class="kitw"><span class="kit" style="background:repeating-linear-gradient(90deg,${t[2]} 0 4px,${t[3]} 4px 8px)"></span></span><span class="t">${t[1]}</span>${edit?`<button type="button" data-d="-1" aria-label="Flytta upp ${t[1]}" ${i?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" data-d="1" aria-label="Flytta ner ${t[1]}" ${i<15?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="grip" tabindex="-1" aria-label="Dra ${t[1]}"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 12h14M5 16h14"/></svg></button>`:''}</li>`}).join('');
+}
+function sortable(ol,get,set){
+  const move=(a,b)=>{const o=[...get()];o.splice(b,0,o.splice(a,1)[0]);set(o)};
+  ol.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const i=+b.closest('li').dataset.i,d=+b.dataset.d;move(i,i+d);
+    const li=ol.children[i+d],n=li?.querySelector(`[data-d="${d}"]`);(n?.disabled?li.querySelector(`[data-d="${-d}"]`):n)?.focus()});
+  ol.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g||drag)return;e.preventDefault();
+    const li=g.closest('li'),from=+li.dataset.i,h=li.offsetHeight,y0=e.clientY,s0=scrollY;let y=y0,to=from,raf;
+    drag=true;li.classList.add('drag');ol.classList.add('moving');
+    const tick=()=>{const E=70;if(y<E)scrollBy(0,-(E-y)/6);else if(y>innerHeight-E)scrollBy(0,(y-innerHeight+E)/6);
+      const dy=Math.max(-from*h,Math.min((15-from)*h,y-y0+scrollY-s0));to=Math.round(from+dy/h);li.style.transform=`translateY(${dy}px)`;
+      [...ol.children].forEach((c,i)=>{if(c!==li)c.style.transform=i>from&&i<=to?`translateY(${-h}px)`:i<from&&i>=to?`translateY(${h}px)`:''});raf=requestAnimationFrame(tick)};
+    const mv=v=>{if(v.pointerId===e.pointerId)y=v.clientY};
+    const end=v=>{if(v.pointerId!==e.pointerId)return;cancelAnimationFrame(raf);removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
+      drag=null;ol.classList.remove('moving');if(v.type==='pointerup'&&to!==from)move(from,to);else render()};
+    addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end);tick()});
+}
+
+function render(){
+  if(drag)return;
+  const now=new Date(),d=Math.round((KICK-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+  $('when').textContent=real?.final?'Allsvenskan är färdigspelad':real?`Allsvenskan efter omgång ${real.round}`:d>0?`${pl(d,'dag','dagar')} kvar till premiären 3 april`:'Allsvenskan är igång';
+  const D=done(),O=D.length===2,sent=!!inn[me],locked=sent&&(both()||now>=KICK),n=P.filter(p=>inn[p.id]).length;
+  $('join').hidden=!!me||!linked;$('tabs').hidden=$('swap').hidden=!me||!ready;$('iam').textContent=P.find(p=>p.id===me)?.name||'';
+  for(const t of ['stall','tips','tab']){$(t).hidden=!me||!ready||tab!==t;$('t-'+t).setAttribute('aria-selected',tab===t)}
+  if(!me||!ready){$('board').innerHTML='';return}
+  const all=[...P].sort((a,b)=>(b.id===me)-(a.id===me));
+  const sc=O&&real?D.map(p=>score(p,D)):null;
+  $('board').innerHTML=sc?sc.map(s=>`<div><b>${s.sum}</b><span>${esc(s.p.name)}</span><small>poäng</small></div>`).join('')
+    :all.map(p=>`<div><b class="w">${inn[p.id]?'Inlämnat':'Tippar'}</b><span>${esc(p.name)}</span></div>`).join('');
+  // Ställning
+  if(!O){$('sh').textContent=n?'Ett tips är inne':'Inga tips är inne än';
+    $('sp').textContent='Tipsen visas här när båda har lämnat in. Fram till dess ser ni inte varandras.';$('cmp').innerHTML='';
+  }else{
+    if(sc){const f=real.final,[a,b]=[...sc].sort((a,b)=>b.sum-a.sum||(f?(a.off??0)-(b.off??0):0)),even=a.sum===b.sum,tie=even&&(!f||a.off===b.off);
+      $('sh').textContent=tie?(f?'Helt lika!':'Lika just nu'):f?`${a.p.name} vinner pokalen!`:`${a.p.name} leder`;
+      $('sp').textContent=even&&!tie?'Lika på poäng, men närmast skyttekungens antal mål.':tie?`Ni har ${a.sum} poäng var.`:`${a.sum} mot ${b.sum} poäng.`;
+    }else{const same=D[0].order.filter((x,i)=>x===D[1].order[i]).length;$('sh').textContent='Båda tipsen är låsta';
+      $('sp').textContent=`Ni har ${pl(same,'lag','lag')} på samma plats. Poängen räknas när någon sparar tabellen under fliken Tabellen.`}
+    $('cmp').innerHTML=`<table><thead><tr><th></th>${real?'<th>Tabellen</th>':''}${D.map(p=>`<th>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${BASE.map((_,i)=>`<tr class="${i===13?'cut':''}"><td>${i+1}</td>${real?`<td>${T[real.order[i]][1]}</td>`:''}${D.map(p=>{const c=real?cell(p.order,i):0;return `<td class="${c>1?'hit':c?'near':''}">${T[p.order[i]][1]}${c?`<i>${c}</i>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table>`}
+  // Poängen per regel
+  const who=O?D:[],row=(t,k)=>`<tr><td>${t}</td>${who.map((p,j)=>`<td>${sc?sc[j][k]:'–'}</td>`).join('')}</tr>`;
+  const pick=(t,fn)=>O?`<tr><td>${t}</td>${D.map(p=>`<td>${fn(p)}</td>`).join('')}</tr>`:'';
+  $('pts').innerHTML=`<table class="pts"><thead><tr><th>Regel</th>${who.map(p=>`<th>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${row('Rätt vinnare, 5 p','win')}${row('Lag på rätt plats, 3 p styck','spot')}${row('Lag en plats fel, 1 p styck','near')}${row('Lag som åker ur, 1 bonuspoäng styck (inte kval)','down')}${row('Rätt skyttekung 3 p. Har ingen rätt får den högst placerade 1 p','king')}${sc?row('Summa','sum').replace('<tr>','<tr class="sum">'):''}</tbody></table>`
+    +(O?`<h3>Skyttekungen</h3><table class="pts"><thead><tr><th>${real?.tg>0?`I topp: ${esc(real.top)}, ${real.tg} mål`:'Tips'}</th>${D.map(p=>`<th>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${pick('Skyttekung',p=>esc(p.scorer))}${pick('Gissat antal mål',p=>+p.goals)}${real?.tg>0?pick('Gjorda mål hittills',p=>(made(p)??'–')+(inList(p)?'':', finns inte i skytteligan')):''}</tbody></table>`:'');
+  // Mitt tips
+  {const mine=tips[me]||(sent?sentCopy():null);
+    $('th').textContent=locked?'Ditt tips är låst':sent?'Ditt tips är inlämnat':'Så slutar Allsvenskan';
+    $('tp').textContent=sent?`Inlämnat ${day(inn[me].at)}.`+(locked?'':` Du kan ändra tills ${other()} också har lämnat in.`)+(mine?'':' Det visas här när båda är inne.'):'Dra lagen till rätt plats eller använd pilarna. Lagen börjar i förra årets ordning.';
+    list($('mine'),sent?mine?.order||[]:draft.order,!sent);$('scorer').disabled=$('goals').disabled=sent;if(sent){$('scorer').value=mine?.scorer||'';$('goals').value=mine?.goals||''}$('send').hidden=sent;$('saved').hidden=sent;$('back').hidden=!sent||locked;if(sent)$('sure').hidden=true}
+  // Tabellen
+  $('ri').textContent=real?`${P.some(p=>p.id===real.by)?'Sparad av '+P.find(p=>p.id===real.by).name:'Hämtad automatiskt'} ${day(real.at)}, efter omgång ${real.round}.`:'Ingen tabell är sparad än. Lägg lagen i samma ordning som i den riktiga tabellen, så räknas era rätt ut.';
+  list($('real'),td?.order||real?.order||BASE,true);$('undo').hidden=!td;
+  const key=D.map(p=>p.id+p.scorer).join();if(O&&$('picks').dataset.k!==key){$('picks').dataset.k=key;
+    $('picks').innerHTML=D.map((p,i)=>`<div class="row"><label for="pk${i}" style="flex:1">Mål av ${esc(p.scorer)}</label><input id="pk${i}" data-u="${esc(p.id)}" type="number" inputmode="numeric" min="0" max="60" style="flex:0 1 90px"></div>`).join('');fillTab()}
+}
+const D2=id=>{const p=done().find(p=>p.id===id);return p?made(p):null};
+const src=()=>td||real||{};
+const num=v=>v===''?null:Number(v);
+function fillTab(){const v=src();$('round').value=v.round??'';$('final').checked=!!v.final;$('top').value=v.top||'';$('tg').value=v.tg??'';for(const e of $('picks').querySelectorAll('input'))e.value=td?td.picks?.[e.dataset.u]??'':(real&&D2(e.dataset.u))??''}
+function readTab(o){const picks={};for(const e of $('picks').querySelectorAll('input'))picks[e.dataset.u]=num(e.value);
+  return{order:[...(o||src().order||BASE)],round:$('round').value,final:$('final').checked,top:$('top').value.trim(),tg:num($('tg').value),picks}}
+function touchTab(o){td=readTab(o);$('rs').textContent='Inte sparad än';render()}
+function fillTips(){$('scorer').value=draft.scorer||'';$('goals').value=draft.goals||''}
+
+const go=t=>{tab=t;render()};
+const fail=()=>'Det gick inte att spara. Kontrollera uppkopplingen och försök igen.';
+const slow=p=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(Error('timeout')),12000))]);
+const saveDraft=()=>{store.set('draft-'+me+YEAR,draft);$('saved').textContent='Utkastet är sparat på den här telefonen'};
+function loadDraft(){const v=store.get('draft-'+me+YEAR)||{};draft={order:ok(v.order)?[...v.order]:[...BASE],scorer:v.scorer||'',goals:v.goals||null};fillTips();$('saved').textContent=''}
+async function act(btn,out,fn){if(busy)return;busy=btn.disabled=true;try{await fn()}catch(e){console.error(e);out.textContent=fail();out.hidden=false}busy=btn.disabled=false}
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(t)go(t)};
+$('who').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;me=b.dataset.p;store.set('who',me);loadDraft();tab=inn[me]?'stall':'tips';render();scrollTo(0,0)};
+$('change').onclick=()=>{me=null;store.set('who',null);$('sure').hidden=true;render();scrollTo(0,0)};
+sortable($('mine'),()=>draft.order,o=>{draft.order=o;saveDraft();render()});
+$('scorer').oninput=$('goals').oninput=()=>{draft.scorer=$('scorer').value.trim();draft.goals=num($('goals').value);$('sure').hidden=true;saveDraft()};
+const full=()=>{const t=!draft.scorer?['Skriv vem som blir skyttekung','scorer']:!(Number.isInteger(draft.goals)&&draft.goals>0&&draft.goals<61)?['Gissa antal mål, 1 till 60','goals']:null;if(t){$('saved').textContent=t[0];$(t[1]).focus()}return !t};
+sortable($('real'),()=>td?.order||real?.order||BASE,touchTab);
+$('send').onclick=()=>{if(!full())return;$('sure').hidden=false;$('yes').focus()};$('no').onclick=()=>{$('sure').hidden=true};
+if(linked){
+const db=getFirestore(initializeApp({projectId:PROJECT}));
+const ref=(c,id)=>doc(db,'liga',KEY,c+YEAR,id);
+// Tips och status sparas och tas bort tillsammans. Reglerna i Firebase släpper inte ut något tips förrän båda är inne.
+$('yes').onclick=()=>full()&&act($('yes'),$('saved'),async()=>{const at=Date.now(),t={order:[...draft.order],scorer:draft.scorer,goals:draft.goals,at},who=me;
+  const b=writeBatch(db);b.set(ref('tips',who),t);b.set(ref('status',who),{at});store.set('sent-'+who+YEAR,t);await slow(b.commit());$('sure').hidden=true;tab='stall';render();scrollTo(0,0)});
+$('back').onclick=()=>act($('back'),$('tp'),async()=>{const c=sentCopy(),b=writeBatch(db);b.delete(ref('tips',me));b.delete(ref('status',me));await slow(b.commit());
+  if(c){draft={order:[...c.order],scorer:c.scorer,goals:c.goals};fillTips();saveDraft()}render()});
+$('store').onclick=()=>{const r=$('final').checked?30:+$('round').value;if(!(Number.isInteger(r)&&r>=1&&r<=30)){$('rs').textContent='Fyll i omgång 1 till 30';$('round').focus();return}
+  const v=readTab();if(!!v.top!==v.tg>0){$('rs').textContent='Fyll i både namn och mål för skytteligan';$(v.top?'tg':'top').focus();return}
+  if(Object.values(v.picks).some(n=>n>v.tg)){$('rs').textContent='Ingen kan ha fler mål än skytteligaledaren';$('tg').focus();return}
+  act($('store'),$('rs'),async()=>{await slow(setDoc(ref('tabell','aktuell'),{...v,round:r,by:me,at:Date.now()}));td=null;$('rs').textContent='Sparad för er båda';fillTab();render()})};
+
+
+const pick=()=>{real=[file,manual].filter(Boolean).sort((a,b)=>b.at-a.at)[0]||null;if(!td&&!$('tab').contains(document.activeElement))fillTab()};
+const got=new Set(),need=3;let t=setTimeout(()=>msg('Det tar längre tid än vanligt. Kontrollera uppkopplingen.'),10000);
+const mark=k=>{got.add(k);if(got.size===need&&!ready){ready=true;clearTimeout(t);msg('')}render()};
+const dead=e=>{console.error(e);clearTimeout(t);msg('Kontakten med tipsen bröts. Stäng appen och öppna den igen från länken.')};
+const msg=x=>{$('msg').textContent=x;$('msg').hidden=!x};
+const watched={};
+for(const p of P)onSnapshot(ref('status',p.id),s=>{if(s.exists())inn[p.id]=s.data();else delete inn[p.id];
+  if(both())for(const q of P)watched[q.id]??=onSnapshot(ref('tips',q.id),x=>{if(x.exists())tips[q.id]=x.data();render()},e=>{watched[q.id]=undefined;console.error(e);setTimeout(()=>{if(both())watched[q.id]??=onSnapshot(ref('tips',q.id),x=>{if(x.exists())tips[q.id]=x.data();render()},dead)},1500)});
+  if(!s.metadata.fromCache)mark(p.id);else render()},dead);
+onSnapshot(ref('tabell','aktuell'),s=>{const v=s.exists()?s.data():null;manual=v&&ok(v.order)?v:null;pick();if(!s.metadata.fromCache)mark('tab');else render()},dead);
+const load=async()=>{try{const v=await(await fetch('tabell.json',{cache:'no-cache'})).json();if(ok(v?.order)){file=v;pick();render()}}catch(e){console.error(e)}};
+load();addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+if(me)loadDraft();if(!me)msg('');render();
+}else{$('msg').textContent=PROJECT?'Öppna appen med länken du har fått av din kompis. Den innehåller en nyckel som behövs.':'Databasen är inte kopplad än.';render()}
+</script>
+</body>
+</html>
