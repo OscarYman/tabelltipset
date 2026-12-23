@@ -146,7 +146,7 @@ ol.moving li:not(.drag){transition:transform .15s}
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {getFirestore,doc,onSnapshot,setDoc,writeBatch} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
-const PROJECT='';// Firebase projekt-ID
+const PROJECT='allsvenskan-b5dd4';// Firebase projekt-ID
 const YEAR=2027;
 // Lag i ordning efter placering 2026: id, namn, tröjfärger
 const TEAMS=[['sirius','Sirius','#1b4fa8','#111'],['hammarby','Hammarby','#0f8a45','#fff'],['djurgarden','Djurgården','#7cc0ee','#12306b'],['hacken','Häcken','#ffd91a','#111'],['vsk','Västerås SK','#fff','#0a7a3c'],['elfsborg','Elfsborg','#ffd91a','#ffd91a'],['gais','GAIS','#0b7a43','#111'],['malmo','Malmö FF','#8ccbee','#8ccbee'],['aik','AIK','#111','#111'],['goteborg','IFK Göteborg','#1c57b5','#fff'],['bp','BP','#c9182b','#111'],['mjallby','Mjällby','#ffe11a','#ffe11a'],['kalmar','Kalmar FF','#d3122a','#d3122a'],['orgryte','Örgryte','#d3122a','#d3122a'],['norrkoping','Norrköping','#fff','#1c57b5'],['falkenberg','Falkenberg','#ffe11a','#fff']];
