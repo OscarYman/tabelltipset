@@ -173,8 +173,8 @@ const other=()=>P.find(p=>p.id!==me).name,both=()=>P.every(p=>inn[p.id]);
 const whole=p=>!!p&&ok(p.order)&&!!p.scorer&&p.goals>0;
 const done=()=>both()&&P.every(p=>whole(tips[p.id]))?[...P].sort((a,b)=>(b.id===me)-(a.id===me)).map(p=>({...p,...tips[p.id]})):[];
 const sentCopy=()=>{const c=store.get('sent-'+me+YEAR);return whole(c)&&c.at===inn[me]?.at?c:null};
-// Poäng för ett lag på plats i: 5 för rätt vinnare, 3 för rätt plats, 1 för en plats fel
-const cell=(o,i)=>{const d=Math.abs(i-real.order.indexOf(o[i]));return d===0?(i===0?5:3):d===1?1:0};
+// Poäng för ett lag på plats i: 5 för rätt plats och 1 mindre för varje plats fel, som lägst 0
+const cell=(o,i)=>{const d=Math.abs(i-real.order.indexOf(o[i]));return Math.max(0,5-d)};
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]+/g,' ').trim();
 // Hittar den tippade spelaren i skytteligan, även om bara efternamnet är skrivet
 const found=p=>{const L=real?.scorers||[],g=norm(p.scorer),hit=L.filter(x=>norm(x.name)===g);if(hit.length)return hit[0];
@@ -184,8 +184,8 @@ const inList=p=>Number.isFinite(real?.picks?.[p.id])||!real?.scorers?.length||!!
 const isTop=p=>real?.tg>0&&made(p)===real.tg;
 function score(p,D){
   const c=p.order.map((_,i)=>cell(p.order,i)),best=Math.max(0,...D.map(q=>made(q)??0));
-  const s={p,win:c[0]===5?5:0,spot:c.slice(1).filter(x=>x===3).length*3,near:c.filter(x=>x===1).length,
-    down:p.order.slice(14).filter(x=>real.order.indexOf(x)>13).length,king:isTop(p)?3:real.tg>0&&best>0&&!D.some(isTop)&&made(p)===best?1:0,
+  const s={p,spot:c.filter(x=>x===5).length*5,near:c.filter(x=>x<5).reduce((a,x)=>a+x,0),win:c[0]===5?3:0,
+    down:p.order.slice(14).filter(x=>real.order.indexOf(x)>13).length*2,king:isTop(p)?5:real.tg>0&&best>0&&!D.some(isTop)&&made(p)===best?2:0,
     off:real.tg>0?Math.abs(p.goals-real.tg):null};
   s.sum=s.win+s.spot+s.near+s.down+s.king;return s}
 const pl=(n,a,b)=>n+' '+(n===1?a:b);
@@ -260,12 +260,12 @@ function render(){
       $('sp').textContent=even&&!tie?'Lika på poäng, men närmast skyttekungens antal mål.':tie?`Ni har ${a.sum} poäng var.`:`${a.sum} mot ${b.sum} poäng.`;
     }else{const same=D[0].order.filter((x,i)=>x===D[1].order[i]).length;$('sh').textContent='Båda tipsen är låsta';
       $('sp').textContent=`Ni har ${pl(same,'lag','lag')} på samma plats. Poängen räknas när någon sparar tabellen under fliken Tabellen.`}
-    $('cmp').innerHTML=`<table><thead><tr><th></th>${real?'<th>Tabellen</th>':''}${D.map(p=>`<th>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${BASE.map((_,i)=>`<tr class="${i===13?'cut':''}"><td>${i+1}</td>${real?`<td>${T[real.order[i]][1]}</td>`:''}${D.map(p=>{const c=real?cell(p.order,i):0;return `<td class="${c>1?'hit':c?'near':''}">${T[p.order[i]][1]}${c?`<i>${c}</i>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table>`}
+    $('cmp').innerHTML=`<table><thead><tr><th></th>${real?'<th>Tabellen</th>':''}${D.map(p=>`<th>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${BASE.map((_,i)=>`<tr class="${i===13?'cut':''}"><td>${i+1}</td>${real?`<td>${T[real.order[i]][1]}</td>`:''}${D.map(p=>{const c=real?cell(p.order,i):0;return `<td class="${c===5?'hit':c?'near':''}">${T[p.order[i]][1]}${c?`<i>${c}</i>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table>`}
   graph(D);
   // Poängen per regel
   const who=O?D:[],row=(t,k)=>`<tr><td>${t}</td>${who.map((p,j)=>`<td>${sc?sc[j][k]:'–'}</td>`).join('')}</tr>`;
   const pick=(t,fn)=>O?`<tr><td>${t}</td>${D.map(p=>`<td>${fn(p)}</td>`).join('')}</tr>`:'';
-  $('pts').innerHTML=`<table class="pts"><thead><tr><th>Regel</th>${who.map(p=>`<th>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${row('Rätt vinnare, 5 p','win')}${row('Lag på rätt plats, 3 p styck','spot')}${row('Lag en plats fel, 1 p styck','near')}${row('Lag som åker ur, 1 bonuspoäng styck (inte kval)','down')}${row('Rätt skyttekung 3 p. Har ingen rätt får den högst placerade 1 p','king')}${sc?row('Summa','sum').replace('<tr>','<tr class="sum">'):''}</tbody></table>`
+  $('pts').innerHTML=`<table class="pts"><thead><tr><th>Regel</th>${who.map(p=>`<th>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${row('Lag på rätt plats, 5 p styck','spot')}${row('Lag 1, 2, 3 eller 4 platser fel, 4, 3, 2 eller 1 p styck','near')}${row('Rätt vinnare, 3 p extra','win')}${row('Lag som åker ur, 2 p extra styck (inte kval)','down')}${row('Rätt skyttekung 5 p. Har ingen rätt får den högst placerade 2 p','king')}${sc?row('Summa','sum').replace('<tr>','<tr class="sum">'):''}</tbody></table>`
     +(O?`<h3>Skyttekungen</h3><table class="pts"><thead><tr><th>${real?.tg>0?`I topp: ${esc(real.top)}, ${real.tg} mål`:'Tips'}</th>${D.map(p=>`<th>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${pick('Skyttekung',p=>esc(p.scorer))}${pick('Gissat antal mål',p=>+p.goals)}${real?.tg>0?pick('Gjorda mål hittills',p=>(made(p)??'–')+(inList(p)?'':', finns inte i skytteligan')):''}</tbody></table>`:'');
   // Mitt tips
   {const mine=tips[me]||(sent?sentCopy():null);
