@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0c2a25">
+<title>Nyårsquizet</title>
+<style>
+@font-face{font-family:Bric;src:url(font.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--bg:#0c2a25;--card:#143a33;--ink:#fbf3dc;--mut:#b5c9bd;--gold:#f4c04e;--ok:#7be0a0;--bad:#ff9a86;--line:#2c5a50}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:500 17px/1.4 Bric,system-ui,sans-serif;min-height:100dvh;padding:max(18px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom))}
+main{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:46px;line-height:.98;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
+h2{font-size:27px;line-height:1.15;font-weight:750;letter-spacing:-.015em;text-wrap:balance}
+p{color:var(--mut)}
+.top{display:flex;justify-content:space-between;gap:12px;color:var(--mut);font-size:15px}
+.top b{color:var(--ink)}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:14px;min-height:54px;padding:13px 18px;background:var(--gold);color:#23190a;width:100%;text-align:center;text-decoration:none;display:block;cursor:pointer}
+button:disabled{opacity:.5}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.row{display:flex;gap:10px}
+input{font:inherit;font-size:20px;width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+label{font-weight:700}
+.opts{display:grid;gap:10px}
+.o{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:62px;font-weight:650}
+.o i{font-style:normal;font-weight:800;color:var(--gold);width:20px;flex:none}
+.o span{flex:1;min-width:0;overflow-wrap:anywhere}
+.o:disabled{opacity:1;cursor:default}
+.o.pick{border-color:var(--gold);background:#3a4020}
+.o.ok{border-color:var(--ok);background:#1d5a40}
+.o.bad{border-color:var(--bad)}
+.o small{color:var(--mut);font-weight:600;font-size:14px}
+.card{background:var(--card);border-radius:18px;padding:16px;display:grid;gap:12px}
+.song{font-size:22px;font-weight:750;line-height:1.2}
+ol{list-style:none;padding:0;display:grid}
+li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+li:last-child{border:0}
+li .n{width:24px;color:var(--gold);font-weight:800}
+li .nm{flex:1;min-width:0;overflow-wrap:anywhere}
+li .pt{font-weight:800;font-variant-numeric:tabular-nums}
+li.me .nm{font-weight:800;color:var(--gold)}
+.x{width:auto;min-height:40px;padding:6px 12px;background:transparent;color:var(--mut);font-size:15px}
+.good{color:var(--ok);font-weight:700}.wrong{color:var(--bad);font-weight:700}
+.qr{background:#fff;border-radius:18px;padding:12px}.qr svg{display:block;width:100%;height:auto}
+#net{position:sticky;top:0;background:#7c2f22;color:#fff;border-radius:12px;padding:10px 14px;z-index:2;max-width:480px;margin:0 auto 12px}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="net" role="status" hidden></div><main id="app"></main>
+<script src="mqtt.min.js"></script><script src="qrcode.js"></script><script src="quiz.js"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),app=$("#app"),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function h(tag,p,...kids){const e=document.createElement(tag);for(const k in p||{}){if(k==="on")e.onclick=p.on;else if(k==="cls")e.className=p.cls;else if(p[k]===true)e.setAttribute(k,"");else if(p[k]!==false&&p[k]!=null)e.setAttribute(k,p[k])}
+ for(const k of kids.flat())if(k!=null&&k!==false)e.append(k);return e}
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+const unb=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const sha=async s=>hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)));
+const imp=k=>crypto.subtle.importKey("raw",unb(k),"AES-GCM",false,["encrypt","decrypt"]);
+const [roomKey,hostKey]=location.hash.slice(1).split(".");
+const LOCAL=["localhost","127.0.0.1"].includes(location.hostname);
+const URLS=LOCAL?["ws://"+location.hostname+":9001"]:["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+let key,base,subs=[],conns=[],onmsg,onup;
+const seal=async o=>{const iv=crypto.getRandomValues(new Uint8Array(12));const c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(JSON.stringify(o))));const r=new Uint8Array(12+c.length);r.set(iv);r.set(c,12);return r};
+const open_=async(k,b)=>JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},k,b.slice(12))));
+const online=()=>conns.some(c=>c&&c.connected);
+let everUp=false,downT=null;
+function net(){clearTimeout(downT);if(online()){$("#net").hidden=true;return}
+ downT=setTimeout(()=>{if(!online()){$("#net").textContent=everUp?"Tappade kontakten, ansluter igen …":"Ansluter … Kolla att du har internet.";$("#net").hidden=false}},everUp?1500:5000)}
+function dial(i){const old=conns[i];if(old){old.removeAllListeners("connect");old.removeAllListeners("message");old.on("error",()=>{});old.end(true)}
+ const c=mqtt.connect(URLS[i],{protocolVersion:5,keepalive:20,reconnectPeriod:1200,connectTimeout:8000,clean:true,clientId:"nq"+hex(crypto.getRandomValues(new Uint8Array(9)))});conns[i]=c;
+ c.on("error",()=>{});c.on("close",net);
+ c.on("connect",()=>{everUp=true;net();for(const s of subs)c.subscribe(base+s,{qos:1});setTimeout(()=>conns[i]===c&&c.connected&&onup&&onup(c),1200)});
+ c.on("message",async(t,p)=>{if(!p.length)return;try{onmsg(t.slice(base.length),await open_(key,new Uint8Array(p)))}catch{}})}
+function sub(s){subs.push(s);for(const c of conns)if(c.connected)c.subscribe(base+s,{qos:1})}
+async function pub(t,o,cb,only){const m=o===null?"":await seal(o);for(const c of only?[only]:conns)if(c.connected)c.publish(base+t,m,{qos:1,retain:true,properties:{messageExpiryInterval:86400}},e=>{if(!e&&cb)cb()})}
+let hidAt=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)hidAt=Date.now();else{if(Date.now()-hidAt>3000)URLS.forEach((_,i)=>dial(i));lock()}});
+async function lock(){try{await navigator.wakeLock.request("screen")}catch{}}
+const L="ABCD";
+function ranks(pl){const s=[...pl].sort((a,b)=>b.s-a.s||a.name.localeCompare(b.name,"sv"));return s.map(p=>({...p,r:1+s.filter(q=>q.s>p.s).length}))}
+const board=(pl,me)=>h("ol",{},ranks(pl).map(p=>h("li",{cls:p.id===me?"me":""},h("span",{cls:"n"},p.r),h("span",{cls:"nm"},p.name),h("span",{cls:"pt"},p.s+" p"))));
+const names=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" och "+a.at(-1);
+let shown="";
+function paint(sig,...k){app.replaceChildren(...k.flat().filter(Boolean));if(sig!==shown){shown=sig;scrollTo(0,0)}}
+
+/* ---------- Deltagare ---------- */
+async function player(){
+ const K="nq-"+base;let st=null,doc=ls.get(K),sent=true,joining=false,err="",confirmId=null,draft="";
+ const save=()=>ls.set(K,doc);
+ const push=only=>{const t=doc.t;pub("p/"+doc.id,doc,()=>{if(doc&&doc.t===t&&!sent){sent=true;draw()}},only)};
+ const touch=()=>{doc.t=Math.max(Date.now(),doc.t+1);sent=false;save();push()};
+ const kicked=()=>st&&doc&&st.kick[doc.id]>=doc.t;
+ async function join(name,force){name=name.trim().replace(/\s+/g," ").slice(0,20);draft=name;if(!name){err="Skriv ditt namn först.";return draw()}
+  if(!online()){err="Ingen kontakt än. Försök igen om en stund.";return draw()}
+  const id=(await sha(name.toLocaleLowerCase("sv"))).slice(0,12);
+  if(!force&&st&&st.pl.some(p=>p.id===id)){confirmId=name;err="";return draw()}
+  joining=true;draw();doc={id,name,ans:{},t:0,g:st?st.g:null};sub("p/"+id);if(force)await sleep(1500);if(st)sync();joining=false;confirmId=null;touch();draw()}
+ function sync(){if(doc&&st&&doc.g!==st.g){doc.g=st.g;doc.ans={};if(!joining)touch()}}
+ onmsg=(t,o)=>{if(t==="s"){if(!st||o.v>st.v){st=o;if(kicked()){ls.del(K);doc=null}sync();draw()}}
+  else if(doc&&t==="p/"+doc.id&&o.t>doc.t){doc=o;save();sync();draw()}};
+ onup=c=>{if(doc&&doc.t)push(c);draw()};
+ function draw(){
+  if(!doc||joining||confirmId){
+   const typed=$("#nm")?$("#nm").value:draft;const foc=document.activeElement===$("#nm");
+   if(confirmId)return paint("c",h("h1",{},"Är det du?"),h("p",{},confirmId+" är redan med i quizet."),h("button",{on:()=>join(confirmId,true),disabled:joining},"Ja, fortsätt som "+confirmId),h("button",{cls:"sec",on:()=>{confirmId=null;draft="";draw()}},"Nej, välj ett annat namn"));
+   const inp=h("input",{id:"nm",maxlength:20,autocomplete:"given-name",enterkeyhint:"go"});inp.value=typed;inp.onkeydown=e=>{if(e.key==="Enter")join(inp.value)};
+   paint("j",h("h1",{},"Nyårsquizet"),h("p",{},"Tio låtar, fyra svar att välja på och ett poäng per rätt."),h("label",{for:"nm"},"Vad heter du?"),inp,err&&h("p",{cls:"wrong",role:"alert"},err),h("button",{on:()=>join(inp.value),disabled:joining},joining?"Går med …":"Gå med"));if(foc)inp.focus();return}
+  const me=st&&st.pl.find(p=>p.id===doc.id);
+  if(!st||st.ph==="lobby")return paint("l",h("h1",{},"Du är med, "+doc.name+"!"),h("p",{},st?"Quizet börjar när quizmastern startar.":"Väntar på quizmastern."),st&&st.pl.length>0&&h("div",{cls:"card"},h("p",{},st.pl.length+" med hittills"),h("div",{},names(st.pl.map(p=>p.name)))));
+  if(st.ph==="end"){const r=ranks(st.pl),w=r.filter(p=>p.r===1),m=r.find(p=>p.id===doc.id);return paint("e",h("h1",{},w.some(p=>p.id===doc.id)?(w.length>1?"Delad seger!":"Du vann!"):names(w.map(p=>p.name))+" vann!"),m&&h("p",{},"Du fick "+m.s+" av "+st.tot+" rätt och kom på plats "+m.r+"."),h("div",{cls:"card"},board(st.pl,doc.id)))}
+  const i=st.i,rev=st.ph==="rev",a=rev?(st.res||{})[doc.id]:doc.ans[i];
+  const head=h("div",{cls:"top"},h("b",{},"Fråga "+(i+1)+" av "+st.tot),h("span",{},doc.name+(me?", "+me.s+" p":"")));
+  paint("q"+i+st.ph,head,h("h2",{},st.q.q),
+   h("div",{cls:"opts"},st.q.o.map((o,j)=>h("button",{cls:"o"+(rev?(j===st.r?" ok":j===a?" bad":""):j===a?" pick":""),disabled:rev,"aria-pressed":j===a?"true":"false",on:()=>{doc.ans[i]=j;touch();draw()}},h("i",{},L[j]),h("span",{},o),rev&&j===st.r&&h("small",{},"Rätt svar"),rev&&j===a&&j!==st.r&&h("small",{},"Ditt svar")))),
+   !rev&&h("p",{role:"status"},a==null?"Lyssna och välj ett svar.":sent?"Svaret är skickat. Du kan ändra dig tills facit visas.":"Skickar svaret …"),
+   rev&&h("p",{cls:a===st.r?"good":"wrong"},a===st.r?"Rätt! Du får ett poäng.":a==null?"Inget svar kom fram i tid.":"Tyvärr fel."),
+   rev&&h("p",{},st.song+". "+st.n),
+   rev&&h("div",{cls:"card"},board(st.pl,doc.id)))}
+ subs=["s"];if(doc)subs.push("p/"+doc.id);draw();URLS.forEach((_,i)=>dial(i));lock()}
+
+/* ---------- Quizmaster ---------- */
+async function host(Q){
+ const K="nqh-"+base;let ready=false,docs={},showQR=false,arm=false,copied=false;
+ let st=ls.get(K)||{v:0,g:null,ph:"lobby",i:0,all:[],kick:{}};
+ const link=location.origin+location.pathname+"#"+roomKey;
+ const list=()=>Object.values(docs).filter(d=>d.g===st.g||(d.g==null&&st.ph==="lobby")).filter(d=>!(st.kick[d.id]>=d.t)).sort((a,b)=>a.name.localeCompare(b.name,"sv"));
+ const score=id=>st.all.reduce((s,r,i)=>s+(r&&r[id]===Q[i].r?1:0),0);
+ const pl=()=>list().map(d=>({id:d.id,name:d.name,s:score(d.id)}));
+ function out(only){const q=Q[st.i],m={v:st.v,g:st.g,ph:st.ph,i:st.i,all:st.all,kick:st.kick,tot:Q.length,pl:pl()};
+  if(st.ph==="q"||st.ph==="rev")m.q={q:q.q,o:q.o};if(st.ph==="rev"){m.r=q.r;m.res=st.all[st.i]||{};m.n=q.n;m.song=q.a+" – "+q.l}
+  ls.set(K,st);pub("s",m,null,only)}
+ const go=f=>{f();st.v++;arm=false;out();draw()};
+ const fresh=()=>{st={v:st.v,g:hex(crypto.getRandomValues(new Uint8Array(4))),ph:"lobby",i:0,all:[],kick:st.kick}};
+ onmsg=(t,o)=>{if(t==="s"){if(o.v>st.v){st={v:o.v,g:o.g,ph:o.ph,i:o.i,all:o.all,kick:o.kick};ls.set(K,st);draw()}}
+  else if(t.startsWith("p/")){const d=docs[o.id];if(typeof o.name==="string"&&o.id&&o.ans&&(!d||o.t>d.t)){const isNew=!d||d.g!==o.g;docs[o.id]=o;if(ready&&isNew){st.v++;out()}draw()}}};
+ onup=c=>{if(!ready){ready=true;if(!st.g)fresh();st.v++;out()}else out(c);draw()};
+ const qr=()=>{const q=qrcode(0,"M");q.addData(link);q.make();const d=h("div",{cls:"qr",role:"img","aria-label":"QR-kod till quizet"});d.innerHTML=q.createSvgTag({cellSize:4,margin:8,scalable:true});return d};
+ const share=()=>h("button",{cls:"sec",on:async()=>{try{if(navigator.share)await navigator.share({title:"Nyårsquizet",url:link});else{await navigator.clipboard.writeText(link);copied=true;draw()}}catch{}}},copied?"Länken är kopierad":"Dela länken i stället");
+ function draw(){
+  const P=pl(),D=list(),q=Q[st.i],off=!ready;
+  const kickBtn=p=>h("button",{cls:"x","aria-label":"Ta bort "+p.name,on:()=>go(()=>{st.kick[p.id]=docs[p.id].t;pub("p/"+p.id,null);delete docs[p.id]})},"Ta bort");
+  if(st.ph==="lobby")return paint("hl",h("div",{cls:"top"},h("b",{},"Quizmaster"),h("span",{},off?"Ansluter …":"Redo")),h("h1",{},"Skanna och gå med"),qr(),share(),h("div",{cls:"card"},h("b",{},P.length?P.length+" har gått med":"Ingen har gått med än"),P.length>0&&h("ol",{},P.map(p=>h("li",{},h("span",{cls:"nm"},p.name),kickBtn(p))))),h("button",{disabled:off||!P.length,on:()=>go(()=>{st.ph="q";st.i=0})},"Starta quizet"));
+  if(st.ph==="end"){return paint("he",h("h1",{},names(ranks(P).filter(p=>p.r===1).map(p=>p.name))+" vann!"),h("div",{cls:"card"},board(P)),
+    arm?h("div",{cls:"card"},h("b",{},"Radera alla svar och börja om?"),h("div",{cls:"row"},h("button",{on:()=>go(fresh)},"Ja, börja om"),h("button",{cls:"sec",on:()=>{arm=false;draw()}},"Avbryt"))):h("button",{cls:"sec",on:()=>{arm=true;draw()}},"Kör quizet från början"))}
+  const rev=st.ph==="rev",res=st.all[st.i]||{},ans=D.map(d=>rev?res[d.id]:d.ans[st.i]),miss=D.filter((d,k)=>ans[k]==null),term=encodeURIComponent(q.a+" "+q.l);
+  paint("h"+st.i+st.ph,h("div",{cls:"top"},h("b",{},"Fråga "+(st.i+1)+" av "+Q.length),h("span",{},(D.length-miss.length)+" av "+D.length+" har svarat")),
+   !rev&&h("div",{cls:"card"},h("p",{},"Spela den här låten"),h("div",{cls:"song"},q.a+" – "+q.l),h("div",{cls:"row"},h("a",{cls:"btn sec",target:"_blank",rel:"noopener",href:"https://open.spotify.com/search/"+term},"Spotify"),h("a",{cls:"btn sec",target:"_blank",rel:"noopener",href:"https://www.youtube.com/results?search_query="+term},"YouTube"))),
+   h("h2",{},q.q),h("div",{cls:"opts"},q.o.map((o,j)=>{const n=ans.filter(a=>a===j).length;return h("div",{cls:"o"+(j===q.r?" ok":"")},h("i",{},L[j]),h("span",{},o),h("small",{},rev?n+" svar":j===q.r?"Rätt svar":""))})),
+   rev&&h("p",{},q.n),
+   !rev&&miss.length>0&&miss.length<D.length&&h("p",{},"Väntar på "+names(miss.map(d=>d.name))+"."),
+   rev?h("button",{disabled:off,on:()=>go(()=>{if(st.i+1<Q.length){st.i++;st.ph="q"}else st.ph="end"})},st.i+1<Q.length?"Nästa fråga":"Visa vinnaren"):h("button",{disabled:off,on:()=>{if(!online())return net();go(()=>{const r={};for(const d of list())if(d.ans[st.i]!=null)r[d.id]=d.ans[st.i];st.all[st.i]=r;st.ph="rev"})}},"Visa rätt svar"),
+   rev&&h("div",{cls:"card"},board(P)),
+   showQR&&qr(),h("button",{cls:"sec",on:()=>{showQR=!showQR;draw()}},showQR?"Dölj QR-koden":"Visa QR-koden igen"))}
+ subs=["s","p/+"];draw();URLS.forEach((_,i)=>dial(i));lock()}
+
+(async()=>{try{if(!roomKey)throw 0;key=await imp(roomKey);base="nyq26/"+(await sha("room"+roomKey)).slice(0,20)+"/"}catch{return paint("x",h("h1",{},"Nyårsquizet"),h("p",{},"Länken är inte komplett. Skanna QR-koden hos quizmastern igen."))}
+ if(hostKey){let Q;try{Q=await open_(await imp(hostKey),unb(QUIZ))}catch{return paint("x",h("h1",{},"Fel länk"),h("p",{},"Quizmasterlänken stämmer inte. Öppna den från chatten igen."))}host(Q)}else player()})();
+addEventListener("hashchange",()=>location.reload());
+</script></body></html>
