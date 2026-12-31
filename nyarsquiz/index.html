@@ -138,7 +138,7 @@ async function player(){
 async function host(Q){
  const K="nqh-"+base;let ready=false,docs={},showQR=false,arm=false,copied=false;
  let st=ls.get(K)||{v:0,g:null,ph:"lobby",i:0,all:[],kick:{}};
- const link=location.origin+location.pathname+"#"+roomKey;
+ const link=location.origin+location.pathname+location.search+"#"+roomKey;
  const list=()=>Object.values(docs).filter(d=>d.g===st.g||(d.g==null&&st.ph==="lobby")).filter(d=>!(st.kick[d.id]>=d.t)).sort((a,b)=>a.name.localeCompare(b.name,"sv"));
  const score=id=>st.all.reduce((s,r,i)=>s+(r&&r[id]===Q[i].r?1:0),0);
  const pl=()=>list().map(d=>({id:d.id,name:d.name,s:score(d.id)}));
