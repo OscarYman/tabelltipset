@@ -60,6 +60,8 @@ const imp=k=>crypto.subtle.importKey("raw",unb(k),"AES-GCM",false,["encrypt","de
 const [roomKey,hostKey]=location.hash.slice(1).split(".");
 const LOCAL=["localhost","127.0.0.1"].includes(location.hostname);
 const URLS=LOCAL?["ws://"+location.hostname+":9001"]:["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+const NT=LOCAL?"http://"+location.hostname+":9002":"https://ntfy.sh";
+const MODE=LOCAL?new URLSearchParams(location.search).get("tr"):null;if(MODE==="ntfy")URLS.length=0;if(MODE!=="mqtt")URLS.push("ntfy");
 let key,base,subs=[],conns=[],onmsg,onup;
 const seal=async o=>{const iv=crypto.getRandomValues(new Uint8Array(12));const c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(JSON.stringify(o))));const r=new Uint8Array(12+c.length);r.set(iv);r.set(c,12);return r};
 const open_=async(k,b)=>JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},k,b.slice(12))));
@@ -67,13 +69,26 @@ const online=()=>conns.some(c=>c&&c.connected);
 let everUp=false,downT=null;
 function net(){clearTimeout(downT);if(online()){$("#net").hidden=true;return}
  downT=setTimeout(()=>{if(!online()){$("#net").textContent=everUp?"Tappade kontakten, ansluter igen …":"Ansluter … Kolla att du har internet.";$("#net").hidden=false}},everUp?1500:5000)}
-function dial(i){const old=conns[i];if(old){old.removeAllListeners("connect");old.removeAllListeners("message");old.on("error",()=>{});old.end(true)}
+const b64=u=>btoa(String.fromCharCode(...u));
+function ntfy(){const topic="nyq26-"+base.slice(6,-1),c={connected:false,ntfy:true,seen:{},pend:{},busy:false,wait:400,last:Date.now()};let es,up=0;
+ const alive=()=>{c.last=Date.now();if(!c.connected){c.connected=true;everUp=true;net();if(!up++)setTimeout(()=>conns.includes(c)&&onup&&onup(c),1500)}};
+ const listen=()=>{if(es)es.close();es=new EventSource(NT+"/"+topic+"/sse?since=all");es.onopen=alive;es.addEventListener("open",alive);es.addEventListener("keepalive",alive);
+  es.onerror=()=>{c.connected=false;net()};
+  es.onmessage=async e=>{alive();try{const m=JSON.parse(e.data);if(!m.message)return;const x=await open_(key,unb(m.message));c.seen[x.t]=Math.max(c.seen[x.t]||0,x.o.v||x.o.t||0);onmsg(x.t,x.o)}catch{}}};
+ const w=setInterval(()=>{if(es.readyState===2||Date.now()-c.last>75000){c.last=Date.now();listen()}},4000);
+ const flush=async()=>{if(c.busy)return;c.busy=true;await sleep(400);while(Object.keys(c.pend).length&&!c.dead){const t=Object.keys(c.pend)[0],{o,cb}=c.pend[t];delete c.pend[t];let ok=false;
+   try{const a=await fetch(NT+"/"+topic,{method:"POST",body:b64(await seal({t,o}))});ok=a.ok}catch{}
+   if(ok){c.wait=400;cb&&cb()}else{if(!c.pend[t])c.pend[t]={o,cb};c.wait=Math.min(c.wait*2,8000);await sleep(c.wait)}}c.busy=false;if(Object.keys(c.pend).length&&!c.dead)flush()};
+ c.send=(t,o,cb)=>{if(o===null||c.seen[t]>=(o.v||o.t))return cb&&cb();c.pend[t]={o:JSON.parse(JSON.stringify(o)),cb};flush()};
+ c.close=()=>{c.dead=true;c.connected=false;clearInterval(w);es.close()};listen();return c}
+function dial(i){if(URLS[i]==="ntfy"){const o=conns[i],p=o&&o.pend;if(o)o.close();const c=conns[i]=ntfy();for(const t in p||{})c.send(t,p[t].o,p[t].cb);return}
+ const old=conns[i];if(old){old.removeAllListeners("connect");old.removeAllListeners("message");old.on("error",()=>{});old.end(true)}
  const c=mqtt.connect(URLS[i],{protocolVersion:5,keepalive:20,reconnectPeriod:1200,connectTimeout:8000,clean:true,clientId:"nq"+hex(crypto.getRandomValues(new Uint8Array(9)))});conns[i]=c;
  c.on("error",()=>{});c.on("close",net);
  c.on("connect",()=>{everUp=true;net();for(const s of subs)c.subscribe(base+s,{qos:1});setTimeout(()=>conns[i]===c&&c.connected&&onup&&onup(c),1200)});
  c.on("message",async(t,p)=>{if(!p.length)return;try{onmsg(t.slice(base.length),await open_(key,new Uint8Array(p)))}catch{}})}
-function sub(s){subs.push(s);for(const c of conns)if(c.connected)c.subscribe(base+s,{qos:1})}
-async function pub(t,o,cb,only){const m=o===null?"":await seal(o);for(const c of only?[only]:conns)if(c.connected)c.publish(base+t,m,{qos:1,retain:true,properties:{messageExpiryInterval:86400}},e=>{if(!e&&cb)cb()})}
+function sub(s){subs.push(s);for(const c of conns)if(c.connected&&!c.ntfy)c.subscribe(base+s,{qos:1})}
+async function pub(t,o,cb,only){const m=o===null?"":await seal(o);for(const c of only?[only]:conns)if(c.ntfy)c.send(t,o,cb);else if(c.connected)c.publish(base+t,m,{qos:1,retain:true,properties:{messageExpiryInterval:86400}},e=>{if(!e&&cb)cb()})}
 let hidAt=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)hidAt=Date.now();else{if(Date.now()-hidAt>3000)URLS.forEach((_,i)=>dial(i));lock()}});
 async function lock(){try{await navigator.wakeLock.request("screen")}catch{}}
 const L="ABCD";
@@ -85,19 +100,20 @@ function paint(sig,...k){app.replaceChildren(...k.flat().filter(Boolean));if(sig
 
 /* ---------- Deltagare ---------- */
 async function player(){
- const K="nq-"+base;let st=null,doc=ls.get(K),sent=true,joining=false,err="",confirmId=null,draft="";
+ const K="nq-"+base;let st=null,doc=ls.get(K),sent=true,joining=false,err="",confirmId=null,draft="";const old={};
  const save=()=>ls.set(K,doc);
  const push=only=>{const t=doc.t;pub("p/"+doc.id,doc,()=>{if(doc&&doc.t===t&&!sent){sent=true;draw()}},only)};
  const touch=()=>{doc.t=Math.max(Date.now(),doc.t+1);sent=false;save();push()};
  const kicked=()=>st&&doc&&st.kick[doc.id]>=doc.t;
  async function join(name,force){name=name.trim().replace(/\s+/g," ").slice(0,20);draft=name;if(!name){err="Skriv ditt namn först.";return draw()}
   if(!online()){err="Ingen kontakt än. Försök igen om en stund.";return draw()}
-  const id=(await sha(name.toLocaleLowerCase("sv"))).slice(0,12);
+  const id=(await sha(name.toLocaleLowerCase("sv"))).slice(0,6);
   if(!force&&st&&st.pl.some(p=>p.id===id)){confirmId=name;err="";return draw()}
-  joining=true;draw();doc={id,name,ans:{},t:0,g:st?st.g:null};sub("p/"+id);if(force)await sleep(1500);if(st)sync();joining=false;confirmId=null;touch();draw()}
+  joining=true;draw();doc={id,name,ans:{},t:0,g:st?st.g:null};sub("p/"+id);if(force){if(old[id])doc=old[id];await sleep(1500)}if(st)sync();joining=false;confirmId=null;touch();draw()}
  function sync(){if(doc&&st&&doc.g!==st.g){doc.g=st.g;doc.ans={};if(!joining)touch()}}
  onmsg=(t,o)=>{if(t==="s"){if(!st||o.v>st.v){st=o;if(kicked()){ls.del(K);doc=null}sync();draw()}}
-  else if(doc&&t==="p/"+doc.id&&o.t>doc.t){doc=o;save();sync();draw()}};
+  else if(!doc||t!=="p/"+doc.id){if(!old[o.id]||o.t>old[o.id].t)old[o.id]=o}
+  else if(o.t>doc.t){doc=o;save();sync();draw()}};
  onup=c=>{if(doc&&doc.t)push(c);draw()};
  function draw(){
   if(!doc||joining||confirmId){
