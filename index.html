@@ -159,7 +159,7 @@ ol.moving li:not(.drag){transition:transform .15s}
 .pl .kitw{justify-content:center;margin-bottom:3px}.pl .kit{width:34px;height:31px}
 .pl span.nm{display:block;background:#fff;color:#0b1f42;border-radius:4px 4px 0 0;padding:2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pl b{display:block;background:#0b2a5c;color:#fff;border-radius:0 0 4px 4px;padding:1px 2px}.pl b.w{background:#dbe7f8;color:#0b1f42;font-weight:600}
 .line:not(:has(:nth-child(4 of .pl))) .pl{flex-basis:32%}
-.pl em{position:absolute;width:20px;top:-2px;left:calc(50% + 12px);height:20px;border-radius:10px;background:#0b1f42;color:#fff;font:700 13px/20px "Barlow Semi Condensed",Arial,sans-serif}.pl em.in{left:calc(50% - 32px);background:#fff;color:#0b1f42}
+.pl em{position:absolute;width:20px;top:-2px;left:calc(50% + 12px);height:20px;border-radius:10px;background:#0b1f42;color:#fff;font:700 13px/20px "Barlow Semi Condensed",Arial,sans-serif}.pl em.bytt{left:calc(50% - 32px);background:#fff;color:#0b1f42}
 .bench{background:var(--tint);border-radius:8px;padding:10px 2px;margin-top:10px}.bench p{margin:0 10px;font-weight:600}
 .none{display:grid;place-items:center;min-height:200px;padding:24px;color:#fff;text-align:center;font-weight:600}
 </style>
@@ -239,7 +239,7 @@ const WHO={oscar:'Oscar',rickard:'Rickard',claude:'Claude'};
 let fpl=null,fplErr=false,fw=null;
 const thou=n=>Number.isFinite(n)?n.toLocaleString('sv-SE'):'–';
 const clock=t=>new Date(t).toLocaleString('sv-SE',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
-const fplMan=p=>{const k=FC[p.c]||['#999','#999'];return `<div class="pl"><span class="kitw"><span class="kit" style="background:repeating-linear-gradient(90deg,${k[0]} 0 6px,${k[1]} 6px 12px)"></span></span>${p.k||p.v?`<em title="${p.k?'Kapten':'Vicekapten'}">${p.k?'K':'V'}</em>`:''}${p.s?'<em class="in" title="Inbytt">⇄</em>':''}<span class="nm">${esc(p.n)}</span>${Number.isFinite(p.p)?`<b>${p.p}</b>`:`<b class="w">${esc(p.o||'–')}</b>`}</div>`};
+const fplMan=p=>{const k=FC[p.c]||['#999','#999'];return `<div class="pl"><span class="kitw"><span class="kit" style="background:repeating-linear-gradient(90deg,${k[0]} 0 6px,${k[1]} 6px 12px)"></span></span>${p.k||p.v?`<em title="${p.k?'Kapten':'Vicekapten'}">${p.k?'K':'V'}</em>`:''}${p.s?'<em class="bytt" title="Inbytt">⇄</em>':''}<span class="nm">${esc(p.n)}</span>${Number.isFinite(p.p)?`<b>${p.p}</b>`:`<b class="w">${esc(p.o||'–')}</b>`}</div>`};
 function fplView(){
   if(tab!=='fpl')return;
   if(!fpl){$('fp').textContent=fplErr?'Poängen kunde inte hämtas. Kontrollera uppkopplingen och öppna appen igen.':'Hämtar poängen…';$('board').innerHTML='';return}
