@@ -1,0 +1,31 @@
+name: FPL-poäng
+on:
+  schedule:
+    - cron: "4,19,34,49 11-23 * * *"
+    - cron: "7 0-10 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/fpl.py, fpl-claude.json, .github/workflows/fpl.yml]
+permissions:
+  contents: write
+concurrency:
+  group: fpl
+jobs:
+  hamta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hämta poäng
+        run: mkdir ut && python3 scripts/fpl.py ut/fpl.json
+      - name: Spara i grenen fpl-data
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          [ -s ut/fpl.json ] || exit 0
+          cd ut
+          git init -q
+          git add fpl.json
+          git -c user.name=fpl -c user.email=fpl@users.noreply.github.com commit -qm "Poäng"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}" HEAD:refs/heads/fpl-data
